@@ -31,7 +31,8 @@ class Sorting(KidGymTask):
 
         goal_templates = self.get_template()["goal"]
 
-        info = json.load(open(f"{JSON_PATH}/{self.name}_L{self.level}.json", "r"))
+        with open(JSON_PATH / f"{self.name}_L{self.level}.json", encoding="utf-8") as file:
+            info = json.load(file)
         if self.related_num == 2:
             self.info = RandomChoose(info)
             self.rule = self.info["rule"]
@@ -54,9 +55,11 @@ class Sorting(KidGymTask):
                 obj = Obj(IDs[i], "roman", relate = self.info["correct"][i])
                 self.grid.add_obj(obj)
 
-        for i in range(len(self.info["correct"])):
-            obj = Obj(self.info["correct"][i], self.type)
-            self.bag.add(obj)
+        # Keep the target order intact. Each backpack permutation is equally likely.
+        items = self.info["correct"].copy()
+        random.shuffle(items)
+        for name in items:
+            self.bag.add(Obj(name, self.type))
         
         self.goal = FillTemplate(goal_templates, {"rule": self.rule, "type": self.type, "property": self.info["property"]})
         
